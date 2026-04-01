@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${DB_USER:-drivebox}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-postgres-password}
+      POSTGRES_DB: ${DB_NAME:-drivebox}
+    ports:
+      - "5432:5432"
+    volumes:
+      - drivebox_pgdata:/var/lib/postgresql/data
+      - ./backend/migrations/001_init.up.sql:/docker-entrypoint-initdb.d/001_init.up.sql:ro
+      - ./backend/migrations/002_file_status.up.sql:/docker-entrypoint-initdb.d/002_file_status.up.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-drivebox} -d ${DB_NAME:-drivebox}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-driveboxminio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-change-me-minio-password}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - drivebox_minio:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    restart: "no"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        until mc alias set drivebox http://minio:9000 "${S3_ACCESS_KEY:-driveboxminio}" "${S3_SECRET_KEY:-change-me-minio-password}"; do
+          sleep 1;
+        done;
+        mc mb --ignore-existing "drivebox/${S3_BUCKET:-drivebox}";
+
+volumes:
+  drivebox_pgdata:
+  drivebox_minio:

@@ -1,0 +1,49 @@
+# Environment files
+**/.env
+**/.env.*
+!.env.example
+
+# Private AI / workflow tooling
+AGENTS.md
+.agent/
+.agents/
+.codex/
+
+# OS / editor files
+.DS_Store
+.AppleDouble
+.LSOverride
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+
+# Frontend artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Go build / test artifacts
+backend/bin/
+backend/.cache/
+*.test
+*.out
+coverage.out
+cover.out
+
+# General binary artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+go.work
+go.work.sum
